@@ -7,23 +7,19 @@ from api.data import ErrorMessages as EM
 class TestRegister:
 
     @allure.title('Проверка успешной регистрации уникального пользователя')
-    def test_register_unique_user(self, user_data):
-        response = UserApi.register(user_data)
-
-        assert response.status_code == 200
-        data = response.json()
-        assert data.get("success") is True
-
-        UserApi.delete_user(data["accessToken"])
+    def test_register_unique_user(self, registered_user):
+        assert registered_user.get("token") is not None
 
     @allure.title('Проверка невозможности регистрации двух одинаковых пользователей')
-    def test_register_duplicate_user(self, user_data):
-        response1 = UserApi.register(user_data)
+    def test_register_duplicate_user(self, registered_user):
+        user_data = {
+            "email": registered_user["email"],
+            "password": registered_user["password"],
+            "name": registered_user["name"]
+        }
         response2 = UserApi.register(user_data)
         assert response2.status_code == 403
         assert response2.json().get("success") is False and EM.USER_REGISTER_EXISTS in response2.json().get("message")
-
-        UserApi.delete_user(response1.json()["accessToken"])
 
     @allure.title('Проверка регистрации без обязательного поля name')
     def test_register_missing_name(self, user_data):

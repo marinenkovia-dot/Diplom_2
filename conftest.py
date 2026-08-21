@@ -1,6 +1,5 @@
 import random
 import string
-
 import pytest
 from faker import Faker
 from api.user_api import UserApi
@@ -35,6 +34,18 @@ def user():
 def user_data():
     """Генерирует данные пользователя без регистрации."""
     return _generate_user_data()
+
+
+@pytest.fixture
+def registered_user():
+    """Регистрирует пользователя перед тестом и удаляет его после."""
+    user_data = _generate_user_data()
+    response = UserApi.register(user_data)
+    user_data["token"] = response.json()["accessToken"]
+
+    yield user_data
+
+    UserApi.delete_user(user_data["token"])
 
 
 @pytest.fixture
